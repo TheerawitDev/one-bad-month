@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Bad Month</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mute:#5f5f5f;--line:#dcdcdc;--grid:#ececec;--model:#257de0;--fact:#f47230;--bar:#c9c9c9;--field:#f6f6f4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--mute:#a6a6a6;--line:#3b3b3b;--grid:#2a2a2a;--model:#338ced;--fact:#e76624;--bar:#565656;--field:#242424}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:32px 20px 56px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:19px;margin:36px 0 4px}
+p{margin:6px 0;max-width:68ch}.mute{color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px;margin:20px 0}
+label{display:block;font-size:14px;color:var(--mute)}label b{float:right;color:var(--ink);font-weight:600}
+input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:7px 9px;width:100%;margin-top:4px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--model);margin-top:12px}
+:focus-visible{outline:2px solid var(--model);outline-offset:2px}
+#ans{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0}#ans strong{font-size:24px;display:block;line-height:1.3;margin-bottom:4px}
+svg{width:100%;height:auto;display:block;margin-top:8px;cursor:pointer}svg text{fill:var(--mute);font-size:12px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}.key i.b{width:9px;height:12px}
+table{border-collapse:collapse;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 18px 5px 0;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600}.wrap{overflow-x:auto}
+</style></head><body><main>
+<h1>One Bad Month</h1>
+<p>How much could your savings lose next month if it turns out to be one of the worst 1 in 20? Compare the usual answer, taken from all past months, with a model that also looks at how rough markets are now.</p>
+<div class="row">
+<label>Stocks in the mix <b id="oW"></b><input id="W" type="range" min="0" max="100" step="10" value="60"></label>
+<label>Savings, any currency<input id="A" type="number" min="1" step="any" value="100000"></label>
+<label>Month<select id="M"></select></label>
+</div>
+<div id="ans" aria-live="polite"></div>
+<h2>Every month since 2000</h2>
+<p class="mute">Bars are what the mix returned. A month counts as a surprise when the bar falls below the line. Select a month on the chart to see it above.</p>
+<div class="key"><span><i style="background:var(--fact)"></i>usual answer</span><span><i style="background:var(--model)"></i>model</span><span><i class="b" style="background:var(--bar)"></i>actual return</span></div>
+<svg id="c" viewBox="0 0 900 330" role="img" aria-label="Monthly returns with both loss limits"></svg>
+<h2>How often was the loss worse than stated?</h2>
+<p class="mute">An honest 1-in-20 limit is broken in about 5% of months.</p>
+<div class="wrap"><table id="t"></table></div>
+<p class="mute">US stock market and 10-year US Treasury bonds, returns before fees, tax and trading costs. Forecasts for each month use only earlier data. The method was chosen on data before 2000. A loss beyond the limit is expected about once in 20 months, and the limit does not say how much worse it can get. An educational demonstration, not investment advice.</p>
+</main><script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),N=D.months.length;
+const nm=s=>new Date(s+"-15").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+$("M").innerHTML=D.months.map((m,i)=>`<option value="${i}">${nm(m)}</option>`).reverse().join("");
+const money=x=>Math.abs(x).toLocaleString("en-US",{maximumFractionDigits:0}),pc=x=>(x<0?"−":"")+Math.abs(x).toFixed(1)+"%";
+const mood=r=>r<2/3?"calm":r>1.5?"rough":"normal";
+function go(){const w=+$("W").value,a=Math.max(0,+$("A").value||0),i=+$("M").value,d=D.mix[w],f=d.fact[i],g=d.model[i],r=d.ret[i];
+ $("oW").textContent=`${w}% stocks, ${100-w}% bonds`;
+ $("ans").innerHTML=`<strong>1-in-20 loss for ${nm(D.months[i])}: ${money(a*g/100)} or worse (${pc(g)})</strong>The usual answer is ${money(a*f/100)} (${pc(f)}). Markets the month before were ${mood(d.rel[i])}: recent swings were ${d.rel[i].toFixed(1)} times their typical size. `+
+ (r===null?"This month's return was not yet in the data.":`What happened: ${r<0?"a loss":"a gain"} of ${money(a*r/100)} (${pc(r)})${r<g&&r<f?", worse than both.":r<g?", worse than the model said.":r<f?", worse than the usual answer but within the model's.":"."}`);
+ const X0=46,X1=892,Y0=10,Y1=296,lo=Math.min(...d.ret.filter(x=>x!==null),...d.model,...d.fact)*1.05,hi=Math.max(...d.ret)*1.05,x=k=>X0+(X1-X0)*(k+.5)/N,y=v=>Y0+(hi-v)/(hi-lo)*(Y1-Y0);let s="";
+ const st=hi-lo>25?10:5;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v?"grid":"line"})"/><text x="${X0-6}" y="${y(v)+4}" text-anchor="end">${v<0?"−"+-v:v}%</text>`;
+ d.ret.forEach((v,k)=>{if(v!==null)s+=`<rect x="${x(k)-1}" width="2" y="${Math.min(y(0),y(v))}" height="${Math.max(.5,Math.abs(y(v)-y(0)))}" fill="var(--bar)"/>`});
+ for(const[q,c]of[["fact","--fact"],["model","--model"]])s+=`<path fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round" d="${d[q].map((v,k)=>(k?"L":"M")+x(k).toFixed(1)+" "+y(v).toFixed(1)).join("")}"/>`;
+ D.months.forEach((m,k)=>{if(m.endsWith("-01")&&+m.slice(0,4)%5==0)s+=`<text x="${x(k)}" y="${Y1+20}" text-anchor="${k?"middle":"start"}">${m.slice(0,4)}</text>`});
+ s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${Y0}" y2="${Y1}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;$("c").innerHTML=s;
+ const R=[["All months",()=>true],["After calm markets",r=>r<2/3],["After normal markets",r=>r>=2/3&&r<=1.5],["After rough markets",r=>r>1.5]];
+ $("t").innerHTML="<tr><th>This mix</th><th>Months</th><th>Usual answer</th><th>Model</th></tr>"+R.map(([n,q])=>{const k=d.ret.map((v,j)=>j).filter(j=>d.ret[j]!==null&&q(d.rel[j])),h=z=>k.length?(100*k.filter(j=>d.ret[j]<d[z][j]).length/k.length).toFixed(1)+"%":"–";return`<tr><td>${n}</td><td>${k.length}</td><td>${h("fact")}</td><td>${h("model")}</td></tr>`}).join("")}
+for(const k of["W","A","M"])$(k).addEventListener("input",go);
+$("c").addEventListener("click",e=>{const b=$("c").getBoundingClientRect(),k=Math.floor(((e.clientX-b.left)/b.width*900-46)/846*N);if(k>=0&&k<N){$("M").value=k;go()}});
+go();
+</script></body></html>
