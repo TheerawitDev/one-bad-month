@@ -4,6 +4,12 @@ How much could a mix of stocks and bonds lose next month, if it turns out to be 
 
 The usual answer is the 5th percentile of all past months. This project tests that answer over 322 months (January 2000 to October 2026) and compares it with a machine-learning model that also looks at how rough markets are now.
 
+**[Open the tool](https://theerawitdev.github.io/one-bad-month/)**
+
+[![The tool, open on October 2008](figures/tool.png)](https://theerawitdev.github.io/one-bad-month/)
+
+October 2008 is an example we chose: the month when the usual answer missed by most for 60% stocks. The results below count every month.
+
 ![How often losses were worse than stated](figures/surprises.png)
 
 **Result.** After rough markets, losses were worse than the usual answer in 15.8% of months, about 1 in 6 instead of 1 in 20. For the model it was 7.0%. The gap of 8.8 points has a 95% interval of 4.1 to 12.3.
@@ -12,7 +18,7 @@ The usual answer is the 5th percentile of all past months. This project tests th
 
 ## Use it
 
-Download the repository and open **`web/one_bad_month.html`** in a browser. Nothing to install, works offline. Choose a mix, an amount and a month: the page gives both answers and what then happened. Try October 2008 with 60% stocks.
+Open the link above, or download the repository and open **`web/one_bad_month.html`**. Nothing to install, works offline. Choose a mix, an amount and a month: the page gives both answers and what then happened.
 
 To rebuild everything (Python 3.11+, about one minute, downloads two public files):
 
